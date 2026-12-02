@@ -29,6 +29,8 @@ The service provider is auto-discovered. Every default listed below is applied o
 
 All classes live in the `Grazulex\Lardefset\Configurables` namespace.
 
+Outside production, `ProhibitDestructiveCommands` and `SetDefaultPassword` leave the current settings untouched: a destructive command ban or password defaults registered by another package are kept (without any, Laravel's own default applies: commands allowed, passwords of 8 characters minimum).
+
 ## Configuration
 
 Publish the configuration file to list every switch with its documentation:

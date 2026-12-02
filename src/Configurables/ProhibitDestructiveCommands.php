@@ -25,8 +25,10 @@ final readonly class ProhibitDestructiveCommands implements Conditional, Configu
 
     public function configure(): void
     {
-        DB::prohibitDestructiveCommands(
-            $this->applicable(),
-        );
+        // Outside production the flag is left untouched, so that a ban set
+        // by another package is not lifted.
+        if ($this->applicable()) {
+            DB::prohibitDestructiveCommands();
+        }
     }
 }
