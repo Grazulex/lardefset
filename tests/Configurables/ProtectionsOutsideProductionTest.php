@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Grazulex\Lardefset\Configurables;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Database\Console\WipeCommand;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
@@ -12,6 +12,13 @@ afterEach(function (): void {
     Password::$defaultCallback = null;
     DB::prohibitDestructiveCommands(false);
 });
+
+function wipeProhibited(): bool
+{
+    // Read the flag set by DB::prohibitDestructiveCommands() instead of running
+    // db:wipe, which would need a working database connection.
+    return Closure::bind(static fn (): bool => static::$prohibitedFromRunning, null, WipeCommand::class)();
+}
 
 function passwordAccepted(string $password): bool
 {
@@ -23,7 +30,7 @@ it('prohibits destructive commands in production', function (): void {
 
     (new Configurables\ProhibitDestructiveCommands)->configure();
 
-    expect(Artisan::call('db:wipe', ['--force' => true]))->toBe(1);
+    expect(wipeProhibited())->toBeTrue();
 });
 
 it('does not lift a destructive command ban outside production', function (): void {
@@ -32,7 +39,7 @@ it('does not lift a destructive command ban outside production', function (): vo
 
     (new Configurables\ProhibitDestructiveCommands)->configure();
 
-    expect(Artisan::call('db:wipe', ['--force' => true]))->toBe(1);
+    expect(wipeProhibited())->toBeTrue();
 });
 
 it('does not prohibit destructive commands outside production', function (): void {
@@ -41,7 +48,7 @@ it('does not prohibit destructive commands outside production', function (): voi
 
     (new Configurables\ProhibitDestructiveCommands)->configure();
 
-    expect(Artisan::call('db:wipe', ['--force' => true]))->toBe(0);
+    expect(wipeProhibited())->toBeFalse();
 });
 
 it('applies the production password policy in production', function (): void {
