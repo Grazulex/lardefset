@@ -25,8 +25,16 @@ final class SetDefaultPassword implements Conditional, Configurable
 
     public function configure(): void
     {
-        Password::defaults(
-            fn (): ?Password => $this->applicable() ? Password::min(12)->max(255)->uncompromised() : null
-        );
+        // Outside production, keep the defaults registered before this
+        // package booted (Laravel falls back to min 8 when there are none).
+        $previous = Password::$defaultCallback;
+
+        Password::defaults(function () use ($previous): mixed {
+            if ($this->applicable()) {
+                return Password::min(12)->max(255)->uncompromised();
+            }
+
+            return is_callable($previous) ? $previous() : $previous;
+        });
     }
 }
