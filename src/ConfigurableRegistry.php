@@ -20,6 +20,7 @@ final class ConfigurableRegistry
         Configurables\FakeSleep::class,
         Configurables\ForceScheme::class,
         Configurables\ImmutableDates::class,
+        Configurables\MailAlwaysTo::class,
         Configurables\PreventStrayRequests::class,
         Configurables\ProhibitDestructiveCommands::class,
         Configurables\SetDefaultPassword::class,

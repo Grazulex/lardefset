@@ -14,6 +14,10 @@ it('merges the package configuration', function (): void {
         'fake_sleep' => true,
         'force_https' => true,
         'immutable_dates' => true,
+        'mail_always_to' => [
+            'address' => null,
+            'environments' => ['local', 'staging'],
+        ],
         'prevent_stray_requests' => true,
         'prohibit_destructive_commands' => true,
         'password_defaults' => true,

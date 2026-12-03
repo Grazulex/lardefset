@@ -12,6 +12,7 @@ it('lists the state of every configurable in production', function (): void {
             ['FakeSleep', 'not applicable'],
             ['ForceScheme', 'enabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'not applicable'],
             ['PreventStrayRequests', 'not applicable'],
             ['ProhibitDestructiveCommands', 'enabled'],
             ['SetDefaultPassword', 'enabled'],
@@ -31,6 +32,7 @@ it('lists the state of every configurable when running unit tests', function ():
             ['FakeSleep', 'enabled'],
             ['ForceScheme', 'enabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'not applicable'],
             ['PreventStrayRequests', 'enabled'],
             ['ProhibitDestructiveCommands', 'not applicable'],
             ['SetDefaultPassword', 'not applicable'],
@@ -52,6 +54,7 @@ it('reflects the configuration', function (): void {
             ['FakeSleep', 'not applicable'],
             ['ForceScheme', 'disabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'not applicable'],
             ['PreventStrayRequests', 'not applicable'],
             ['ProhibitDestructiveCommands', 'enabled'],
             ['SetDefaultPassword', 'enabled'],
@@ -72,6 +75,28 @@ it('reports a switched off conditional configurable as not applicable outside it
             ['FakeSleep', 'not applicable'],
             ['ForceScheme', 'enabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'disabled'],
+            ['PreventStrayRequests', 'not applicable'],
+            ['ProhibitDestructiveCommands', 'not applicable'],
+            ['SetDefaultPassword', 'not applicable'],
+            ['ShouldBeStrict', 'enabled'],
+            ['Unguard', 'disabled'],
+        ])
+        ->assertSuccessful();
+});
+
+it('reports the mail redirection as enabled once an address is set', function (): void {
+    app()->detectEnvironment(fn (): string => 'staging');
+    config()->set('lardefset.mail_always_to.address', 'dev@example.com');
+
+    $this->artisan('lardefset:status')
+        ->expectsTable(['Configurable', 'State'], [
+            ['AggressivePrefetching', 'enabled'],
+            ['AutomaticallyEagerLoadRelationships', 'enabled'],
+            ['FakeSleep', 'not applicable'],
+            ['ForceScheme', 'enabled'],
+            ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'enabled'],
             ['PreventStrayRequests', 'not applicable'],
             ['ProhibitDestructiveCommands', 'not applicable'],
             ['SetDefaultPassword', 'not applicable'],

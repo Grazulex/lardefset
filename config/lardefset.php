@@ -65,6 +65,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Mail always to
+    |--------------------------------------------------------------------------
+    |
+    | Mail::alwaysTo(): every mail is redirected to the given test address
+    | (cc and bcc recipients are removed), so that no real recipient is
+    | reached. Only applied in the listed environments. Disabled as long as
+    | no address is set.
+    |
+    */
+
+    'mail_always_to' => [
+        'address' => env('LARDEFSET_MAIL_ALWAYS_TO'),
+        'environments' => ['local', 'staging'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Prevent stray requests
     |--------------------------------------------------------------------------
     |
