@@ -82,6 +82,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Prevent stray processes
+    |--------------------------------------------------------------------------
+    |
+    | Process::preventStrayProcesses(): once Process::fake() is used, a
+    | process without a matching fake throws instead of really running. Only
+    | applied when running unit tests.
+    |
+    */
+
+    'prevent_stray_processes' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Prevent stray requests
     |--------------------------------------------------------------------------
     |

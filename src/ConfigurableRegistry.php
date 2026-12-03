@@ -21,6 +21,7 @@ final class ConfigurableRegistry
         Configurables\ForceScheme::class,
         Configurables\ImmutableDates::class,
         Configurables\MailAlwaysTo::class,
+        Configurables\PreventStrayProcesses::class,
         Configurables\PreventStrayRequests::class,
         Configurables\ProhibitDestructiveCommands::class,
         Configurables\SetDefaultPassword::class,

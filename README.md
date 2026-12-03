@@ -22,6 +22,7 @@ The service provider is auto-discovered. Every default listed below is applied o
 | `ForceScheme` | `force_https` | `URL::forceHttps()` — every generated URL uses `https`. | enabled |
 | `ImmutableDates` | `immutable_dates` | `Date::use(CarbonImmutable::class)` — `now()`, model dates, etc. return immutable instances. | enabled |
 | `MailAlwaysTo` | `mail_always_to` | `Mail::alwaysTo()` — redirects every mail to a test address. **Only in `local` and `staging`**, see [Redirecting mails](#redirecting-mails). | **disabled** until an address is set |
+| `PreventStrayProcesses` | `prevent_stray_processes` | `Process::preventStrayProcesses()` — a process without a matching fake throws, see [Stray processes](#stray-processes). **Only when running unit tests.** | enabled |
 | `PreventStrayRequests` | `prevent_stray_requests` | `Http::preventStrayRequests()` — HTTP client calls without a fake throw. **Only when running unit tests.** | enabled |
 | `ProhibitDestructiveCommands` | `prohibit_destructive_commands` | `DB::prohibitDestructiveCommands()` — blocks `migrate:fresh`, `db:wipe`, etc. **in production**. | enabled |
 | `SetDefaultPassword` | `password_defaults` | `Password::defaults()` — in production: min 12, max 255 characters, not found in known data leaks. | enabled |
@@ -94,6 +95,33 @@ In any other environment — production included — recipients are never touche
 
 This configurable has no class name key.
 
+### Stray processes
+
+When running unit tests, `Process::preventStrayProcesses()` is applied, so that a test does not launch an external process unnoticed. Laravel enforces it as soon as the test fakes processes: from then on, a process without a matching fake throws a `RuntimeException` instead of really running.
+
+```php
+Process::fake([
+    'git status' => Process::result('nothing to commit'),
+]);
+
+Process::run('git status'); // faked
+Process::run('git push');   // throws: Attempted process [git push] without a matching fake.
+```
+
+A test that never calls `Process::fake()` still runs its processes for real: this is how Laravel's process factory behaves.
+
+To let unmatched processes run in a single test, call `Process::preventStrayProcesses(false)` in it. To turn the default off everywhere:
+
+```php
+<?php
+
+return [
+    'prevent_stray_processes' => false,
+
+    // ...
+];
+```
+
 ### Class name keys
 
 Keys named after the configurable's class, used before short keys existed, are still supported. When both are set, the class name key wins:
@@ -132,7 +160,7 @@ php artisan lardefset:status
 | --- | --- |
 | `enabled` | The default is applied. |
 | `disabled` | The default is turned off by its config key (for `MailAlwaysTo`: no address is set). |
-| `not applicable` | The default has no effect in the current environment, whatever its config key says: `FakeSleep` and `PreventStrayRequests` outside unit tests, `ProhibitDestructiveCommands` and `SetDefaultPassword` outside production, `MailAlwaysTo` outside its configured environments. |
+| `not applicable` | The default has no effect in the current environment, whatever its config key says: `FakeSleep`, `PreventStrayProcesses` and `PreventStrayRequests` outside unit tests, `ProhibitDestructiveCommands` and `SetDefaultPassword` outside production, `MailAlwaysTo` outside its configured environments. |
 
 ## Development
 
