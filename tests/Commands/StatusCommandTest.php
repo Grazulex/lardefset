@@ -12,6 +12,8 @@ it('lists the state of every configurable in production', function (): void {
             ['FakeSleep', 'not applicable'],
             ['ForceScheme', 'enabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'not applicable'],
+            ['PreventStrayProcesses', 'not applicable'],
             ['PreventStrayRequests', 'not applicable'],
             ['ProhibitDestructiveCommands', 'enabled'],
             ['SetDefaultPassword', 'enabled'],
@@ -31,6 +33,8 @@ it('lists the state of every configurable when running unit tests', function ():
             ['FakeSleep', 'enabled'],
             ['ForceScheme', 'enabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'not applicable'],
+            ['PreventStrayProcesses', 'enabled'],
             ['PreventStrayRequests', 'enabled'],
             ['ProhibitDestructiveCommands', 'not applicable'],
             ['SetDefaultPassword', 'not applicable'],
@@ -52,6 +56,8 @@ it('reflects the configuration', function (): void {
             ['FakeSleep', 'not applicable'],
             ['ForceScheme', 'disabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'not applicable'],
+            ['PreventStrayProcesses', 'not applicable'],
             ['PreventStrayRequests', 'not applicable'],
             ['ProhibitDestructiveCommands', 'enabled'],
             ['SetDefaultPassword', 'enabled'],
@@ -72,6 +78,30 @@ it('reports a switched off conditional configurable as not applicable outside it
             ['FakeSleep', 'not applicable'],
             ['ForceScheme', 'enabled'],
             ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'disabled'],
+            ['PreventStrayProcesses', 'not applicable'],
+            ['PreventStrayRequests', 'not applicable'],
+            ['ProhibitDestructiveCommands', 'not applicable'],
+            ['SetDefaultPassword', 'not applicable'],
+            ['ShouldBeStrict', 'enabled'],
+            ['Unguard', 'disabled'],
+        ])
+        ->assertSuccessful();
+});
+
+it('reports the mail redirection as enabled once an address is set', function (): void {
+    app()->detectEnvironment(fn (): string => 'staging');
+    config()->set('lardefset.mail_always_to.address', 'dev@example.com');
+
+    $this->artisan('lardefset:status')
+        ->expectsTable(['Configurable', 'State'], [
+            ['AggressivePrefetching', 'enabled'],
+            ['AutomaticallyEagerLoadRelationships', 'enabled'],
+            ['FakeSleep', 'not applicable'],
+            ['ForceScheme', 'enabled'],
+            ['ImmutableDates', 'enabled'],
+            ['MailAlwaysTo', 'enabled'],
+            ['PreventStrayProcesses', 'not applicable'],
             ['PreventStrayRequests', 'not applicable'],
             ['ProhibitDestructiveCommands', 'not applicable'],
             ['SetDefaultPassword', 'not applicable'],
@@ -85,6 +115,7 @@ it('tells in which environments a conditional configurable applies', function (s
     app()->detectEnvironment(fn (): string => $environment);
 
     expect((new Configurables\FakeSleep)->applicable())->toBe($testing)
+        ->and((new Configurables\PreventStrayProcesses)->applicable())->toBe($testing)
         ->and((new Configurables\PreventStrayRequests)->applicable())->toBe($testing)
         ->and((new Configurables\ProhibitDestructiveCommands)->applicable())->toBe($production)
         ->and((new Configurables\SetDefaultPassword)->applicable())->toBe($production);

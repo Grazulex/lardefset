@@ -65,6 +65,36 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Mail always to
+    |--------------------------------------------------------------------------
+    |
+    | Mail::alwaysTo(): every mail is redirected to the given test address
+    | (cc and bcc recipients are removed), so that no real recipient is
+    | reached. Only applied in the listed environments. Disabled as long as
+    | no address is set.
+    |
+    */
+
+    'mail_always_to' => [
+        'address' => env('LARDEFSET_MAIL_ALWAYS_TO'),
+        'environments' => ['local', 'staging'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Prevent stray processes
+    |--------------------------------------------------------------------------
+    |
+    | Process::preventStrayProcesses(): once Process::fake() is used, a
+    | process without a matching fake throws instead of really running. Only
+    | applied when running unit tests.
+    |
+    */
+
+    'prevent_stray_processes' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Prevent stray requests
     |--------------------------------------------------------------------------
     |
